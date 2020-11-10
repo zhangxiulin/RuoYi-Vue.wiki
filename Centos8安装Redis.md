@@ -50,8 +50,8 @@ root     30317 30258  0 20:30 pts/1    00:00:00 grep --color=auto redis
 `[Service]`
 `Type=forking`
 `ExecStart=/usr/local/redis/bin/redis-server /usr/local/redis/bin/redis.conf`
-
 `PrivateTmp=true`
+
 `[Install]`
 `WantedBy=multi-user.target`
 
