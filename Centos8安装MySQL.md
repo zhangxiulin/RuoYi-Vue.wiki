@@ -75,8 +75,8 @@ mysql> show variables like '%character%'; <br/>
 修改/etc/my.cnf <br/>
 
 `[mysqld]` <br/>
-`character_set_server=utf8` <br/>
-`init_connect='SET NAMES utf8'` <br/>
+`character_set_server = utf8` <br/>
+`init_connect = 'SET NAMES utf8'` <br/>
 
 <br/>
 重启数据库 <br/>
