@@ -65,9 +65,9 @@ root     30317 30258  0 20:30 pts/1    00:00:00 grep --color=auto redis
 [root@iZ8vb39159pi4f9hurhnbyZ redis]# ln -s /usr/local/redis/bin/redis-cli /usr/bin/redis<br/>
 [root@iZ8vb39159pi4f9hurhnbyZ redis]# cd /root<br/>
 [root@iZ8vb39159pi4f9hurhnbyZ ~]# redis<br/>
-127.0.0.1:6379> ping
-PONG
-127.0.0.1:6379>
+127.0.0.1:6379> ping<br/>
+PONG<br/>
+127.0.0.1:6379><br/>
 
 **服务操作命令**
 
