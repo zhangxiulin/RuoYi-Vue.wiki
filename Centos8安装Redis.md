@@ -17,16 +17,19 @@
 5.1前台启动
 [root@localhost redis-5.0.3]# cd /usr/local/redis/bin/
 [root@localhost bin]# ./redis-server
+
 5.2后台启动
 从 redis 的源码目录中复制 redis.conf 到 redis 的安装目录
 [root@localhost bin]# cp /usr/local/redis-5.0.3/redis.conf /usr/local/redis/bin/
 修改 redis.conf 文件，把 daemonize no 改为 daemonize yes
+
 [root@iZ8vb39159pi4f9hurhnbyZ bin]# vi redis.conf
 `################################# GENERAL #####################################`
 
 `# By default Redis does not run as a daemon. Use 'yes' if you need it.`
 `# Note that Redis will write a pid file in /var/run/redis.pid when daemonized.`
 `daemonize yes`
+
 后台启动
 [root@iZ8vb39159pi4f9hurhnbyZ bin]# ./redis-server redis.conf
 [root@iZ8vb39159pi4f9hurhnbyZ bin]# ps -ef|grep redis
