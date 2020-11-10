@@ -24,6 +24,7 @@
 修改 redis.conf 文件，把 daemonize no 改为 daemonize yes
 
 [root@iZ8vb39159pi4f9hurhnbyZ bin]# vi redis.conf
+
 `################################# GENERAL #####################################`
 
 `# By default Redis does not run as a daemon. Use 'yes' if you need it.`
@@ -45,9 +46,11 @@ root     30317 30258  0 20:30 pts/1    00:00:00 grep --color=auto redis
 `[Unit]`
 `Description=redis-server`
 `After=network.target`
+
 `[Service]`
 `Type=forking`
 `ExecStart=/usr/local/redis/bin/redis-server /usr/local/redis/bin/redis.conf`
+
 `PrivateTmp=true`
 `[Install]`
 `WantedBy=multi-user.target`
