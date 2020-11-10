@@ -1,1 +1,1 @@
-foot
+基于SpringBoot、Spring Security、Jwt、Vue的前后端分离的后台管理系统
