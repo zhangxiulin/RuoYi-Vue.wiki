@@ -19,3 +19,37 @@ nginx: /usr/sbin/nginx /usr/lib64/nginx /etc/nginx /usr/share/nginx /usr/share/m
 **4.启动nginx**  <br/>
 [root@iZ8vb39159pi4f9hurhnbyZ ~]# `systemctl restart nginx.service`  <br/>
 [root@iZ8vb39159pi4f9hurhnbyZ ~]# `ps -ef|grep nginx`  <br/>
+
+_配置location proxy_pass 后面的url加与不加 / 的区别。_<br/>
+场景： 我们请求的地址为 http://x.x.x.x/prod-api/a <br/>
+nginx配置文件如下： <br/>
+`server{  ` <br/>
+`port  80, ` 
+
+`location /prod-api{` 
+`proxy_pass  http://localhost:8080;` 
+`}` 
+
+`location /prod-api{` 
+`proxy_pass  http://localhost:8080/` 
+`}` 
+
+`location /prod-api/{`
+`proxy_pass  http://localhost:8080`
+`}`
+
+`location /prod-api/{`
+`proxy_pass  http://localhost:8080/`
+`}` <br/>
+`}` <br/>
+第一种：location后没有/      转发网站没有/  <br/> <br/>
+最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/prod-api/a <br/>
+
+第二种：location后没有/      转发网站有/  <br/> <br/>
+最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/a <br/>
+
+第三种：location后有/      转发网站没有/  <br/> <br/>
+最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/prod-api/a <br/>
+
+第四种：location后有/      转发网站有/  <br/> <br/>
+最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/a <br/>
