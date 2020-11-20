@@ -42,14 +42,14 @@ nginx配置文件如下： <br/>
 `proxy_pass  http://localhost:8080/`
 `}` <br/>
 `}` <br/>
-第一种：location后没有/      转发网站没有/  <br/> <br/>
+第一种：location后没有/      转发网站没有/  <br/> 
 最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/prod-api/a <br/>
 
-第二种：location后没有/      转发网站有/  <br/> <br/>
+第二种：location后没有/      转发网站有/  <br/> 
 最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/a <br/>
 
-第三种：location后有/      转发网站没有/  <br/> <br/>
+第三种：location后有/      转发网站没有/  <br/> 
 最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/prod-api/a <br/>
 
-第四种：location后有/      转发网站有/  <br/> <br/>
+第四种：location后有/      转发网站有/  <br/> 
 最后网址经过nginx转向到的网址是 http://x.x.x.x:8080/a <br/>
