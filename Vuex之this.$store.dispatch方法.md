@@ -72,6 +72,8 @@ const user = {
     }
 }
 
+export default user
+
 **注：必须要用commit(‘SET_TOKEN’, tokenV)调用mutations里的方法，才能在store存储成功**  <br/>
 
 **login.vue**
