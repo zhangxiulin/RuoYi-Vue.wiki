@@ -64,7 +64,7 @@ public class DynamicDataSource extends AbstractRoutingDataSource
     }
 }
 </code></pre>
-线程级数据源保存器`DynamicDataSourceContextHolder`
+线程级数据源存储器`DynamicDataSourceContextHolder`
 <pre><code>
 public class DynamicDataSourceContextHolder
 {
