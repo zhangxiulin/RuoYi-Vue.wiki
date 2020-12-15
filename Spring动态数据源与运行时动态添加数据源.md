@@ -236,3 +236,260 @@ Spring关于切面执行顺序的描述
 因此给我们配置的切面加上@Order(1)注解，就可以保证我们的优先执行了。
 
 ## 2.运行时动态添加数据源
+**RuntimeDataSource**
+<pre><code>
+@Target({ ElementType.METHOD})
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+@Inherited
+public @interface RuntimeDataSource {
+
+    /**
+     * 切换数据源名称
+     */
+    public String value() default "";
+
+}
+</code></pre>
+**RuntimeDataSourceAspect**
+<pre><code>
+@Aspect
+@Order(1)
+@Component
+public class RuntimeDataSourceAspect {
+
+    @Pointcut("@annotation(com.ruoyi.common.annotation.RuntimeDataSource)"
+            + "|| @within(com.ruoyi.common.annotation.RuntimeDataSource)")
+    public void dsPointCut()
+    {
+
+    }
+
+    @Around("dsPointCut()")
+    public Object around(ProceedingJoinPoint point) throws Throwable
+    {
+        RuntimeDataSource runtimeDataSource = getDataSource(point);
+
+        if (StringUtils.isNotNull(runtimeDataSource))
+        {
+            RuntimeDynamicDataSourceContextHolder.setDataSourceType(runtimeDataSource.value());
+        }
+
+        try
+        {
+            return point.proceed();
+        }
+        finally
+        {
+            // 销毁数据源 在执行方法之后
+            RuntimeDynamicDataSourceContextHolder.clearDataSourceType();
+        }
+    }
+
+    /**
+     * 获取需要切换的数据源
+     */
+    public RuntimeDataSource getDataSource(ProceedingJoinPoint point)
+    {
+        MethodSignature signature = (MethodSignature) point.getSignature();
+        RuntimeDataSource runtimeDataSource = AnnotationUtils.findAnnotation(signature.getMethod(), RuntimeDataSource.class);
+        if (Objects.nonNull(runtimeDataSource))
+        {
+            return runtimeDataSource;
+        }
+
+        return AnnotationUtils.findAnnotation(signature.getDeclaringType(), RuntimeDataSource.class);
+    }
+
+}
+</code></pre>
+**RuntimeDruidConfig**
+<pre><code>
+@Configuration
+public class RuntimeDruidConfig {
+
+    @Bean
+    @ConfigurationProperties("spring.datasource.druid.master")
+    public DataSource masterDataSource(DruidProperties druidProperties)
+    {
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        return druidProperties.dataSource(dataSource);
+    }
+
+    @Bean
+    @ConfigurationProperties("spring.datasource.druid.slave")
+    @ConditionalOnProperty(prefix = "spring.datasource.druid.slave", name = "enabled", havingValue = "true")
+    public DataSource slaveDataSource(DruidProperties druidProperties)
+    {
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        return druidProperties.dataSource(dataSource);
+    }
+
+    @Bean(name = "runtimeDynamicDataSource")
+    @Primary
+    public RuntimeDynamicDataSource dataSource(DataSource masterDataSource)
+    {
+        Map<Object, Object> targetDataSources = new HashMap<>();
+        targetDataSources.put(DataSourceType.MASTER.name(), masterDataSource);
+        setDataSource(targetDataSources, DataSourceType.SLAVE.name(), "slaveDataSource");
+        setCustomizedDataSources(targetDataSources);
+        return new RuntimeDynamicDataSource(masterDataSource, targetDataSources);
+    }
+
+    /**
+     * 设置数据源
+     *
+     * @param targetDataSources 备选数据源集合
+     * @param sourceName 数据源名称
+     * @param beanName bean名称
+     */
+    public void setDataSource(Map<Object, Object> targetDataSources, String sourceName, String beanName)
+    {
+        try
+        {
+            DataSource dataSource = SpringUtils.getBean(beanName);
+            targetDataSources.put(sourceName, dataSource);
+        }
+        catch (Exception e)
+        {
+        }
+
+    }
+
+    /**将已经配置了的数据源存放在自定义的容器里**/
+    public void setCustomizedDataSources(Map<Object, Object> targetDataSources){
+        if (targetDataSources != null){
+            targetDataSources.forEach((k, v) -> {
+                DatabaseAccessLayer.DATASOURCE.put((String) k, (DataSource) v);
+            });
+        }
+    }
+}
+</code></pre>
+**存放数据源DatabaseAccessLayer** 
+<pre><code>
+public class DatabaseAccessLayer {
+
+    private static final Logger log = LoggerFactory.getLogger(DatabaseAccessLayer.class);
+
+    // ConcurrentHashMap#key不能为null
+    public static final Map<String, DataSource> DATASOURCE = new ConcurrentHashMap<>();
+
+    public static Connection getConnection(String dataSourceName) {
+        try {
+            if (!DatabaseAccessLayer.DATASOURCE.containsKey(dataSourceName)) {
+                return null;
+            }
+            return DatabaseAccessLayer.DATASOURCE.get(dataSourceName).getConnection();
+        } catch (SQLException e) {
+            log.error("数据库连接获取失败", e);
+            return null;
+        }
+    }
+
+}
+</code></pre>
+**RuntimeDynamicDataSource重写determineTargetDataSource和determineCurrentLookupKey**
+<pre><code>
+public class RuntimeDynamicDataSource  extends AbstractRoutingDataSource {
+
+    public RuntimeDynamicDataSource(DataSource defaultTargetDataSource, Map<Object, Object> targetDataSources)
+    {
+        super.setDefaultTargetDataSource(defaultTargetDataSource);
+        super.setTargetDataSources(targetDataSources);
+        super.afterPropertiesSet();
+    }
+
+    @Override
+    protected Object determineCurrentLookupKey()
+    {
+        return RuntimeDynamicDataSourceContextHolder.getDataSourceType();
+    }
+
+    @Override
+    protected DataSource determineTargetDataSource(){
+        String dataSourceName = (String) this.determineCurrentLookupKey();
+        DataSource dataSource = null;
+        if (dataSourceName == null){    // 没有指定dataSourceName，则使用默认数据源，交由父类处理，也可以从DatabaseAccessLayer硬编码指定获取
+            dataSource = super.determineTargetDataSource();
+        } else {
+            dataSource = DatabaseAccessLayer.DATASOURCE.get(dataSourceName);
+        }
+        return dataSource;
+    }
+
+}
+</code></pre>
+使用案例
+<pre><code>
+@Service
+public class InDataSourceTestServiceImpl implements IInDataSourceTestService {
+
+    private static final Logger log = LoggerFactory.getLogger(InDataSourceTestServiceImpl.class);
+
+    @Autowired
+    private InDatasourceMapper inDatasourceMapper;
+
+    @Override
+    @RuntimeDataSource("ruoyi")
+    public InDatasource selectInDatasourceById(String datasourceId) {
+        return inDatasourceMapper.selectInDatasourceById(datasourceId);
+    }
+
+    @Override
+    public InDatasource selectInDatasourceByIdConn(String datasourceId) {
+        InDatasource inDatasource = new InDatasource();
+        // 获取Connection
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = DatabaseAccessLayer.getConnection("ruoyi");
+            conn.setAutoCommit(false);
+            ps = conn.prepareStatement("select * from in_datasource where datasource_id = ?");
+            ps.setString(1, datasourceId);
+            rs = ps.executeQuery();
+            Map<String, Integer> colMap = new HashMap<>();
+            ResultSetMetaData rsmd = rs.getMetaData();
+            for (int i=0,cc=rsmd.getColumnCount(); i < cc; i++){
+                colMap.put(rsmd.getColumnName(i+1), i);
+            }
+            if (rs != null){
+                rs.next();
+                inDatasource.setDatasourceId(rs.getString("datasource_id"));
+                inDatasource.setDatasourceName(rs.getString("datasource_name"));
+                inDatasource.setCreateTime((Date) rs.getObject("create_time"));
+            }
+        } catch (SQLException e) {
+            String errMsg = "数据库操作异常";
+            log.error(errMsg, e);
+            throw new CustomException(errMsg);
+        } finally {
+            // 释放资源
+            if (rs!=null){
+                try {
+                    rs.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+            if (ps == null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+            if (conn == null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return inDatasource;
+    }
+
+}
+</code></pre>
