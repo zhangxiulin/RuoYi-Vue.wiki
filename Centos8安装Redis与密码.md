@@ -94,5 +94,5 @@ Redis的配置文件默认在/etc/redis.conf，找到如下行：<br/>
 如果Redis已经配置为service服务，可以通过以下方式重启： <br/>
 `service redis restart` <br/> 
 如果Redis没有配置为service服务，可以通过以下方式重启： <br/>
-`/usr/local/bin/redis-cli shutdown`
+`/usr/local/bin/redis-cli shutdown` <br/>
 `/usr/local/bin/redis-server /etc/redis.conf`
