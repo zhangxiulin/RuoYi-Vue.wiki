@@ -82,3 +82,22 @@ PONG<br/>
 * systemctl enable redis.service   #设置开机自启动
 
 * systemctl disable redis.service   #停止开机自启动
+
+七、设置密码 <br/>
+Redis默认配置是不需要密码认证的，也就是说只要连接的Redis服务器的host和port正确，就可以连接使用。这在安全性上会有一定的问题，所以需要启用Redis的认证密码，增加Redis服务器的安全性。 <br/>
+
+1. 修改配置文件 <br/>
+Redis的配置文件默认在/etc/redis.conf，找到如下行：<br/>
+ 
+#requirepass foobared  <br/>
+去掉前面的注释，并修改为所需要的密码： <br/>
+
+`requirepass myPassword` （其中myPassword就是要设置的密码） <br/>
+2. 重启Redis <br/>
+如果Redis已经配置为service服务，可以通过以下方式重启： <br/>
+
+`service redis restart` <br/> 
+如果Redis没有配置为service服务，可以通过以下方式重启： <br/>
+
+`/usr/local/bin/redis-cli shutdown`
+`/usr/local/bin/redis-server /etc/redis.conf`
