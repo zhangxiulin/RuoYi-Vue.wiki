@@ -9,3 +9,5 @@ log.dir=/temp/kafka/log #设置存放消息日志文件的地址 <br>
 zookeeper.connect=localhost:2181 #kafka所需zookeeper集群地址 <br>
 ## 后台启动 <br>
 `nohup ./bin/kafka-server-start.sh ./config/server.properties &`
+## 查看进程 <br>
+`jps -l`
