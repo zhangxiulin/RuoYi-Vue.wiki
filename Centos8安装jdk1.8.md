@@ -20,6 +20,7 @@ jdk1.8.0_191  jdk-8u191-linux-x64.tar.gz <br/>
 `export JAVA_HOME=/usr/local/java/jdk1.8.0_191` <br/>
 `export PATH=$JAVA_HOME/bin:$PATH` <br/>
 `export CLASSPATH=.:$JAVA_HOME/lib/dt.jar:$JAVA_HOME/lib` <br/>
+`source /etc/profile` <br/>
 
 **5.验证** <br/>
 [root@iZ8vb39159pi4f9hurhnbyZ ~]# `java  -version` <br/>
